@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  postgres_publisher:
+    image: postgres:16
+    container_name: pg_publisher
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypass
+    ports:
+      - "5431:5432"
+
+    # 중요: WAL 레벨을 'logical'(복제 로그 모드)로 설정합니다.
+    command: ["postgres", "-c", "wal_level=logical"]
+
+  postgres_subscriber:
+    image: postgres:16
+    container_name: pg_subscriber
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypass
+    ports:
+      - "5432:5432"
+    depends_on:
+      - postgres_publisher
